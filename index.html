@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="theme-color" content="#111318">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<title>Gym</title>
+</head>
+<body>
+<main id="view"></main>
+<div id="timer" hidden></div>
+<nav id="tabs">
+  <button data-tab="hoy">🏋️<span>Entreno</span></button>
+  <button data-tab="comi">🍽️<span>Comida</span></button>
+  <button data-tab="hist">📅<span>Historial</span></button>
+  <button data-tab="ejer">📈<span>Progreso</span></button>
+  <button data-tab="ajus">⚙️<span>Ajustes</span></button>
+</nav>
+<div id="modal" hidden></div>
+<script src="rutina.js"></script>
+<script src="app.js"></script>
+<script src="nutri.js"></script>
+</body>
+</html>
