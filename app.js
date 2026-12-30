@@ -347,7 +347,7 @@ function vSettings() {
     <li><b>Te sobran 2+ reps</b> respecto al RIR → sube hasta 3 saltos de golpe.</li>
     <li><b>No llegas al mínimo</b> → repites; si pasa dos veces, baja un poco.</li>
     <li>El salto se calcula con tu fuerza estimada (fórmula de Epley contando el RIR).</li></ul></div>`;
-  h += `<div class="card"><h2>Rutina</h2><p class="muted small">Próximo: ${esc(DAYS[S.seq].name)} · semana ${S.cycle}</p><button class="btn ghost danger" data-act="reset">Borrar todos los datos</button></div>`;
+  h += `<div class="card"><h2>Rutina</h2><p class="muted small">Próximo: ${esc(DAYS[S.seq].name)} · semana ${S.cycle}</p><button class="btn ghost danger" data-act="reset">Borrar todos los datos</button><p class="muted small">Versión ${esc(window.APP_V || "antigua")}</p></div>`;
   return h;
 }
 
