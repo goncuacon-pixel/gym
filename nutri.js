@@ -84,7 +84,7 @@ function dayTotals(k) {
   if (!D) return t;
   slots(k).forEach(sl => {
     const x = D.s[sl.id]; if (!x) return;
-    if (x.alt) { t.k += x.alt.k; t.p += x.alt.p; } else if (x.done && sl.rec) { const m = macros(R[sl.rec]); t.k += m.k; t.p += m.p; }
+    if (x.alt) { t.k += x.alt.k; t.p += x.alt.p; } else if (x.done && (x.rec || sl.rec)) { const m = macros(R[x.rec || sl.rec]); t.k += m.k; t.p += m.p; }
   });
   return t;
 }
@@ -172,7 +172,7 @@ function vDay() {
   const needW = [1, 3, 5].includes(wd) && k === todayK() && !NUT().w.some(x => x.d === k);
   if (needW) h += `<div class="card info"><b>Hoy toca pesarse</b><p class="muted small">En ayunas, después del baño.</p><div class="row"><input class="num" id="wkg" inputmode="decimal" placeholder="kg"><button class="btn" data-n="wsave">Guardar</button></div></div>`;
   slots(k).forEach(sl => {
-    const x = D.s[sl.id] || {}, rec = sl.rec ? R[sl.rec] : null;
+    const x = D.s[sl.id] || {}, rk = x.rec || sl.rec, rec = rk ? R[rk] : null;
     h += `<div class="card meal ${x.done || x.alt ? 'ok' : ''}"><div class="exh"><div><div class="muted small">${sl.label} · ${sl.t || (rec ? rec.t : '21:00')}${rec && rec.opt ? ' · opcional' : ''}</div><h3>${x.alt ? 'Otra cosa' : rec ? rec.n : 'Cena fuera'}</h3></div>`;
     if (x.alt) h += `<span class="kc">${kc(x.alt.k)} kcal · ${kc(x.alt.p)} g P</span></div>`;
     else if (rec) { const m = macros(rec); h += `<span class="kc">${kc(m.k)} kcal · ${kc(m.p)} g P</span></div>`; }
@@ -182,8 +182,8 @@ function vDay() {
       h += `<div class="row"><button class="btn ghost" data-n="est" data-s="${sl.id}">Editar</button><button class="btn ghost danger" data-n="altdel" data-s="${sl.id}">Quitar</button></div>`;
     } else {
       if (rec) h += `<details><summary class="muted small">Ingredientes</summary><ul class="ing">${rec.ing.filter(([id, q]) => q > 0 || id === 'cafe').map(([id, q]) => `<li>${q ? `${fmt(q)} ${ING[id].u} ` : ''}${ING[id].n}</li>`).join('')}</ul>${rec.tip ? `<p class="muted small">${esc(rec.tip)}</p>` : ''}</details>`;
-      if (sl.ext) h += `<p class="muted small">${esc(sl.ext)}</p>`;
-      h += `<div class="row">${rec ? `<button class="btn ${x.done ? '' : 'ghost'}" data-n="done" data-s="${sl.id}">${x.done ? '✓ Hecho' : 'Marcar hecho'}</button>` : ''}<button class="btn ${rec ? 'ghost' : ''}" data-n="est" data-s="${sl.id}">📷 ${rec ? 'Otra cosa' : 'Añadir cena'}</button></div>`;
+      if (sl.ext && !x.rec) h += `<p class="muted small">${esc(sl.ext)}</p>`;
+      h += `<div class="row">${rec ? `<button class="btn ${x.done ? '' : 'ghost'}" data-n="done" data-s="${sl.id}">${x.done ? '✓ Hecho' : 'Marcar hecho'}</button>` : ''}<button class="btn ${rec ? 'ghost' : ''}" data-n="est" data-s="${sl.id}">📷 ${rec ? 'Otra cosa' : 'Añadir cena'}</button>${!rec ? `<button class="btn ghost" data-n="tort" data-s="${sl.id}">🍳 Hoy tortilla</button>` : ''}</div>${x.rec ? `<button class="link small" data-n="altdel" data-s="${sl.id}">↩ Volver a cena fuera</button>` : ''}`;
     }
     h += `</div>`;
   });
@@ -239,7 +239,7 @@ function vPlan() {
     const m = macros(r);
     h += `<div class="card"><h2>${r.n} <span class="muted small">${r.t}${r.opt ? ' · opcional' : ''}</span></h2><ul class="ing">${r.ing.filter(([id, q]) => q > 0 || id === 'cafe').map(([id, q]) => `<li>${q ? `${fmt(q)} ${ING[id].u} ` : ''}${ING[id].n}</li>`).join('')}</ul><p class="kc">${kc(m.k)} kcal · ${kc(m.p)} P · ${kc(m.h)} H · ${kc(m.g)} G</p></div>`;
   });
-  h += `<div class="card"><h2>Semana</h2><ul class="plan"><li><span>Lunes y jueves</span><span>Cena: tortilla y yogur</span></li><li><span>Martes y miércoles</span><span>Cena fuera: foto</span></li><li><span>Viernes y finde</span><span>Tortilla, o foto si cambia</span></li><li><span>Jueves</span><span>Comida a las 14:00</span></li></ul></div>`;
+  h += `<div class="card"><h2>Semana</h2><ul class="plan"><li><span>Lunes y jueves</span><span>Cena: tortilla y yogur</span></li><li><span>Martes y miércoles</span><span>Cena fuera: foto (o tortilla si cenas en tu casa)</span></li><li><span>Viernes y finde</span><span>Tortilla, o foto si cambia</span></li><li><span>Jueves</span><span>Comida a las 14:00</span></li></ul></div>`;
   h += `<div class="card"><h2>Hábitos</h2><ul class="howto"><li><b>Creatina:</b> 3–5 g al día, todos los días, sin fase de carga. Las 2–3 primeras semanas sube 1–2 kg de agua: esas semanas no se recorta.</li><li><b>Agua</b> de sobra durante el día.</li><li><b>Sueño:</b> 8 h. Sin café a partir de las 15:00–16:00.</li><li>Las cenas fuera, mejor con <b>proteína y verdura</b>.</li></ul></div>`;
   return h;
 }
@@ -280,9 +280,10 @@ document.addEventListener('click', async e => {
     case 'ntab': ntab = t.dataset.v; render(); break;
     case 'dprev': nday = addDays(nday, -1); render(); break;
     case 'dnext': if (nday < todayK()) { nday = addDays(nday, 1); render(); } break;
-    case 'done': { const D = dayRec(nday), s = t.dataset.s; D.s[s] = D.s[s] && D.s[s].done ? {} : { done: true }; re(); break; }
+    case 'done': { const D = dayRec(nday), s = t.dataset.s, cur = D.s[s] || {}; D.s[s] = { ...(cur.rec ? { rec: cur.rec } : {}), ...(cur.done ? {} : { done: true }) }; re(); break; }
     case 'altdel': { const D = dayRec(nday), x = D.s[t.dataset.s]; if (x && x.alt && x.alt.photo) delPhoto(x.alt.photo).catch(() => {}); D.s[t.dataset.s] = {}; re(); break; }
     case 'est': openEst(t.dataset.s); break;
+    case 'tort': dayRec(nday).s[t.dataset.s] = { rec: 'tort' }; re(); break;
     case 'etype': EST.type = t.dataset.v; EST.k = EST.p = null; renderEst(); break;
     case 'esize': EST.size = +t.dataset.v; EST.k = EST.p = null; renderEst(); break;
     case 'eext': { const v = t.dataset.v; EST.extras = EST.extras.includes(v) ? EST.extras.filter(x => x !== v) : [...EST.extras, v]; EST.k = EST.p = null; renderEst(); break; }
